@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exposición: Análisis Macroeconómico Regional</title>
+    <style>
+        /* --- FUENTES Y ESTILOS GENERALES --- */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@700&family=Inter:wght@400;500&display=swap');
+
+        :root {
+            --font-title: 'Roboto Slab', serif;
+            --font-body: 'Inter', sans-serif;
+            --color-primary: #0A2A5B; /* Azul oscuro USS */
+            --color-accent: #C72E39;   /* Rojo USS */
+            --color-text: #333333;
+            --color-background: #F4F6F9;
+            --color-slide-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-background);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--color-text);
+            overflow: hidden; /* Evita barras de scroll innecesarias */
+        }
+
+        /* --- CONTENEDOR PRINCIPAL Y DIAPOSITIVAS --- */
+        .slideshow-container {
+            position: relative;
+            background-color: var(--color-slide-bg);
+            width: 90vw; /* Usa el ancho de la ventana */
+            height: 50.625vw; /* Mantiene la proporción 16:9 (90 * 9 / 16) */
+            max-width: 1200px;
+            max-height: 675px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide {
+            display: none; /* Se activa con JS */
+            padding: 4% 6%; /* Padding responsivo */
+            flex-grow: 1;
+            box-sizing: border-box;
+            animation: fadeIn 0.7s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- DISEÑO DE PORTADA --- */
+        .slide-cover {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(45deg, var(--color-primary), #1E477B);
+            color: white;
+        }
+        .slide-cover img { width: 18%; margin-bottom: 2%; }
+        .slide-cover h1 { font-family: var(--font-title); font-size: 2em; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+        .slide-cover .subtitle { font-size: 1.2em; font-weight: 500; margin: 1% 0 3% 0; opacity: 0.9; }
+        .slide-cover .main-theme { font-family: var(--font-title); font-size: 2.4em; color: white; background-color: var(--color-accent); padding: 10px 20px; margin: 2% 0; border-radius: 5px; }
+        .slide-cover .info-block { margin-top: 3%; font-size: 1em; font-weight: 500; }
+        .slide-cover .info-block strong { text-transform: uppercase; color: #DDD; }
+        
+        /* --- ENCABEZADOS Y TEXTO GENERAL --- */
+        .slide-header { font-family: var(--font-title); font-size: 2.8em; color: var(--color-accent); margin-bottom: 3%; padding-bottom: 1%; border-bottom: 4px solid var(--color-primary); }
+        .slide ul { list-style: none; padding-left: 0; }
+        .slide li { font-size: 1.4em; padding: 12px 0 12px 35px; position: relative; border-bottom: 1px solid #eee; }
+        .slide li::before { content: '›'; font-weight: bold; font-size: 1.8em; color: var(--color-primary); position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+
+        /* --- ESTRUCTURA DE DOS COLUMNAS (PARA CASOS Y GRÁFICOS) --- */
+        .slide-split { display: flex; gap: 4%; align-items: center; height: 100%; }
+        .col-left { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .col-right { flex: 1; text-align: center; }
+        .col-right img.graph-image { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        
+        .context-card { background-color: var(--color-background); border-left: 5px solid var(--color-primary); padding: 15px; margin-bottom: 20px; border-radius: 5px; text-align: left; }
+        .context-card h3 { margin: 0 0 10px 0; font-family: var(--font-title); color: var(--color-primary); font-size: 1.2em; }
+        .context-card p { font-size: 1em; line-height: 1.6; margin: 0; }
+        .graph-title { font-family: var(--font-title); font-size: 1.2em; color: var(--color-primary); margin-top: 10px; }
+        
+        /* --- DIAPOSITIVAS DE SÍNTESIS E IMPLICACIONES --- */
+        .synthesis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3%; text-align: center; margin-top: 3%; }
+        .synthesis-item { display: flex; flex-direction: column; align-items: center; }
+        .synthesis-item img { width: 80px; height: 80px; margin-bottom: 15px; }
+        .synthesis-item h3 { font-family: var(--font-title); color: var(--color-primary); font-size: 1.6em; margin: 0 0 10px 0; }
+        .synthesis-item p { font-size: 1em; line-height: 1.6; }
+        .synthesis-item .label { font-weight: 500; background-color: #eee; padding: 3px 8px; border-radius: 4px; display: inline-block; margin-bottom: 5px; }
+        .synthesis-summary { text-align: center; font-family: var(--font-title); font-size: 1.4em; color: var(--color-accent); margin-top: 3%; }
+        
+        .implications-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, auto); gap: 2%; }
+        .implication-card { background-color: var(--color-background); padding: 20px; border-radius: 8px; border-top: 5px solid var(--color-primary); }
+        .implication-card h3 { font-family: var(--font-title); color: var(--color-primary); margin: 0 0 15px 0; font-size: 1.2em; }
+        .implication-card p { font-size: 1em; line-height: 1.7; margin: 0;}
+
+        /* --- NAVEGACIÓN Y FOOTER --- */
+        .footer-bar { position: absolute; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 15px 70px; box-sizing: border-box; background-color: var(--color-primary); color: white; font-size: 0.9em; }
+        .prev, .next { cursor: pointer; position: absolute; top: 50%; transform: translateY(-50%); width: auto; padding: 18px; color: white; font-weight: bold; font-size: 20px; transition: 0.3s ease; user-select: none; background-color: rgba(10, 42, 91, 0.7); z-index: 10; }
+        .next { right: 0; border-radius: 8px 0 0 8px; }
+        .prev { left: 0; border-radius: 0 8px 8px 0; }
+        .prev:hover, .next:hover { background-color: var(--color-accent); }
+    </style>
+</head>
+<body>
+
+    <div class="slideshow-container">
+        
+        <!-- Diapositiva 1: Portada -->
+        <div class="slide slide-cover" style="display: flex;">
+            <!-- Asegúrate de tener la imagen 'logo-uss.png' en la misma carpeta -->
+            <img src="logo.png" alt="Universidad Señor de Sipán">
+            <h1>Facultad de Ciencias Empresariales</h1>
+            <p class="subtitle">Escuela Profesional de Contabilidad</p>
+            <div class="main-theme">Análisis de la Realidad Productiva</div>
+            <div class="info-block">
+                <p><strong>Autor:</strong> Novoa Vilchez Jorge Luis</p>
+                <p><strong>Curso:</strong> Macroeconomía</p>
+            </div>
+        </div>
+
+        <!-- Diapositiva 2: Agenda -->
+        <div class="slide">
+            <h2 class="slide-header">Agenda de la Exposición</h2>
+            <ul>
+                <li>Planteamiento Central: El dilema macroeconómico regional.</li>
+                <li>Desarrollo de Casuísticas: Modelos aplicados a 3 regiones del Perú.</li>
+                <li>Síntesis Visual: Integración de hallazgos.</li>
+                <li>Implicaciones Estratégicas: Conclusiones para la gestión.</li>
+            </ul>
+        </div>
+        
+        <!-- Diapositiva 3: Planteamiento Central -->
+        <div class="slide" style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start;">
+            <h2 class="slide-header">Planteamiento Central</h2>
+            <p style="font-family: var(--font-title); font-size: 2.2em; line-height: 1.5; color: var(--color-primary);">
+                ¿Cómo interactúan las políticas macroeconómicas nacionales con las realidades productivas regionales y qué implicaciones tiene para su competitividad global?
+            </p>
+        </div>
+
+        <!-- AQUÍ CONTINUARÁ EL CÓDIGO DE LA PARTE 2 -->
+<!-- Diapositiva 4: Caso 1 - Piura (Contexto) -->
+        <div class="slide slide-split">
+            <div class="col-left">
+                <h2 class="slide-header">Caso 1: Piura</h2>
+                <p style="font-family: var(--font-title); font-size: 1.8em; line-height: 1.4; color: var(--color-primary);">Modelo IS-LM en una Economía Abierta y Agroexportadora.</p>
+            </div>
+            <div class="col-right">
+                <div class="context-card">
+                    <h3>Contexto y Shocks</h3>
+                    <p>El BCRP <strong>incrementa la tasa de interés</strong> para controlar la inflación nacional, mientras la región enfrenta una <strong>sequía</strong> (shock de oferta negativo).</p>
+                </div>
+                <div class="context-card">
+                    <h3>Variables Clave</h3>
+                    <p>Se analiza el impacto en la <strong>inversión</strong>, el <strong>consumo</strong> y, crucialmente, en el <strong>tipo de cambio</strong> y la competitividad de las exportaciones.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 5: Visualización del Modelo IS-LM para Piura -->
+        <div class="slide slide-split">
+            <div class="col-left">
+                <h2 class="slide-header">Efecto Visual</h2>
+                <div class="context-card">
+                    <h3>1. Sube Tasa de Interés</h3><p>El crédito se encarece, desincentivando la inversión.</p>
+                </div>
+                <div class="context-card">
+                    <h3>2. Cae la Inversión</h3><p>La <strong>curva IS se contrae</strong> (desplaza a la izquierda), buscando un nuevo equilibrio.</p>
+                </div>
+                 <div class="context-card">
+                    <h3>3. Nuevo Equilibrio</h3><p>Resulta en una <strong>menor producción</strong> (Y) y una <strong>apreciación del Sol</strong>, que encarece las exportaciones.</p>
+                </div>
+            </div>
+            <div class="col-right">
+                <!-- ESPACIO PARA EL GRÁFICO 1 -->
+                <img src="grafico1.png" alt="Gráfico del modelo IS-LM" class="graph-image">
+                <p class="graph-title">Contracción de la Curva IS</p>
+            </div>
+        </div>
+
+        <!-- Diapositiva 6: Caso 2 - Arequipa (Contexto) -->
+        <div class="slide slide-split">
+            <div class="col-left">
+                <h2 class="slide-header">Caso 2: Arequipa</h2>
+                <p style="font-family: var(--font-title); font-size: 1.8em; line-height: 1.4; color: var(--color-primary);">Políticas de Oferta y Aumento de la Competitividad.</p>
+            </div>
+            <div class="col-right">
+                <div class="context-card">
+                    <h3>Política Implementada</h3><p>Programa de <strong>modernización tecnológica</strong> y <strong>capacitación</strong> de capital humano para las PYMES del sector textil exportador.</p>
+                </div>
+                <div class="context-card">
+                    <h3>Objetivo Macroeconómico</h3><p><strong>Aumentar la productividad</strong> para desplazar la Curva de Oferta Agregada, logrando un crecimiento sostenible y no inflacionario.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 7: Visualización del Modelo OA-DA para Arequipa -->
+        <div class="slide slide-split">
+            <div class="col-left">
+                <h2 class="slide-header">Efecto Visual</h2>
+                <div class="context-card">
+                    <h3>1. Aumenta la Productividad</h3><p>Las empresas pueden producir más (y mejor) utilizando los mismos recursos.</p>
+                </div>
+                <div class="context-card">
+                    <h3>2. Se Expande la Oferta</h3><p>La <strong>Curva de Oferta Agregada (OA) se desplaza</strong> hacia la derecha.</p>
+                </div>
+                 <div class="context-card">
+                    <h3>3. Nuevo Equilibrio</h3><p>Resulta en una <strong>mayor producción</strong> (Y) con <strong>precios más estables o menores</strong> (P).</p>
+                </div>
+            </div>
+            <div class="col-right">
+                <!-- ESPACIO PARA EL GRÁFICO 2 -->
+                <img src="grafico2.png" alt="Gráfico de Oferta Agregada" class="graph-image">
+                <p class="graph-title">Expansión de la Oferta Agregada</p>
+            </div>
+        </div>
+        
+        <!-- Diapositiva 8: Caso 3 - La Libertad (Contexto) -->
+        <div class="slide slide-split">
+            <div class="col-left">
+                <h2 class="slide-header">Caso 3: La Libertad</h2>
+                <p style="font-family: var(--font-title); font-size: 1.8em; line-height: 1.4; color: var(--color-primary);">Políticas de Demanda y Reactivación Económica.</p>
+            </div>
+            <div class="col-right">
+                <div class="context-card">
+                    <h3>Política Implementada</h3><p>Entrega de <strong>bonos a familias</strong> y aumento del <strong>gasto público</strong> para estimular la economía.</p>
+                </div>
+                <div class="context-card">
+                    <h3>Objetivo Macroeconómico</h3><p><strong>Aumentar el consumo y la inversión</strong> para desplazar la Curva de Demanda Agregada.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 9: Visualización del Modelo OA-DA para La Libertad -->
+        <div class="slide slide-split">
+            <div class="col-left">
+                <h2 class="slide-header">Efecto Visual</h2>
+                <div class="context-card">
+                    <h3>1. Aumenta el Gasto</h3><p>Las familias y el gobierno incrementan su demanda de bienes y servicios.</p>
+                </div>
+                <div class="context-card">
+                    <h3>2. Se Expande la Demanda</h3><p>La <strong>Curva de Demanda Agregada (DA) se desplaza</strong> hacia la derecha.</p>
+                </div>
+                 <div class="context-card">
+                    <h3>3. Nuevo Equilibrio</h3><p>Resulta en una <strong>mayor producción</strong> (Y), pero a costa de <strong>precios más altos</strong> (P), generando riesgo inflacionario.</p>
+                </div>
+            </div>
+            <div class="col-right">
+                <!-- ESPACIO PARA EL GRÁFICO 3 -->
+                <img src="grafico3.png" alt="Gráfico de Demanda Agregada" class="graph-image">
+                <p class="graph-title">Expansión de la Demanda Agregada</p>
+            </div>
+        </div>
+
+        <!-- AQUÍ CONTINUARÁ EL CÓDIGO DE LA PARTE 3 -->
+       <!-- Diapositiva 10: Síntesis Visual (CON ESPACIOS PARA IMÁGENES MANUALES) -->
+        <div class="slide">
+            <h2 class="slide-header">Síntesis: El Equilibrio Macroeconómico Regional</h2>
+            <div class="synthesis-grid">
+                <div class="synthesis-item">
+                    <!-- CAMBIA 'piura.png' POR EL NOMBRE DE TU IMAGEN -->
+                    <img src="piura.png" alt="Icono de Agroexportación"/>
+                    <h3>PIURA</h3>
+                    <p><span class="label">Desafío</span> Vulnerabilidad a políticas monetarias y shocks externos que afectan la rentabilidad.</p>
+                </div>
+                <div class="synthesis-item">
+                    <!-- CAMBIA 'arequipa.png' POR EL NOMBRE DE TU IMAGEN -->
+                    <img src="arequipa.png" alt="Icono de Textil"/>
+                    <h3>AREQUIPA</h3>
+                    <p><span class="label">Enfoque</span> Competitividad a largo plazo vía políticas de oferta (tecnología y capital humano).</p>
+                </div>
+                <div class="synthesis-item">
+                    <!-- CAMBIA 'lalibertad.png' POR EL NOMBRE DE TU IMAGEN -->
+                    <img src="lalibertad.png" alt="Icono de Calzado"/>
+                    <h3>LA LIBERTAD</h3>
+                    <p><span class="label">Riesgo</span> El estímulo de demanda es efectivo a corto plazo, pero puede generar presiones inflacionarias.</p>
+                </div>
+            </div>
+            <p class="synthesis-summary">La clave es coordinar políticas de oferta y demanda para lograr un crecimiento regional estable y competitivo.</p>
+        </div>
+        <!-- Diapositiva 11: Implicaciones Estratégicas -->
+        <div class="slide">
+            <h2 class="slide-header">Implicaciones Estratégicas</h2>
+            <div class="implications-grid">
+                <div class="implication-card">
+                    <h3>Modelos Predictivos</h3><p>La comprensión de IS-LM y OA-DA es fundamental para anticipar los efectos de las políticas en la producción, el empleo y la rentabilidad regional.</p>
+                </div>
+                <div class="implication-card">
+                    <h3>Inversión en Oferta</h3><p>La competitividad sostenible depende de la inversión en tecnología, infraestructura y capital humano, no solo de costos bajos.</p>
+                </div>
+                <div class="implication-card">
+                    <h3>Gestión de la Inflación</h3><p>La inflación y la volatilidad del tipo de cambio son amenazas directas. Un marco macroeconómico estable es un prerrequisito para la competitividad.</p>
+                </div>
+                <div class="implication-card">
+                    <h3>Resiliencia Regional</h3><p>La diversificación de productos y mercados de destino es una estrategia clave para reducir la vulnerabilidad a shocks externos y crisis sectoriales.</p>
+                </div>
+                <div class="implication-card">
+                    <h3>Adaptabilidad Empresarial</h3><p>Las empresas deben desarrollar capacidad de innovación y flexibilidad para adaptarse a las fluctuaciones económicas y las nuevas reglas del comercio.</p>
+                </div>
+                <div class="implication-card">
+                    <h3>Coordinación de Políticas</h3><p>Se requiere un enfoque integral y coordinado que equilibre la estabilidad nacional con las necesidades de competitividad de cada región.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapositiva 12: Cierre Final -->
+        <div class="slide slide-cover">
+            <h2 style="font-family: var(--font-title); font-size: 5em; color: white; border: none;">Muchas Gracias</h2>
+        </div>
+
+    </div> <!-- Fin de .slideshow-container -->
+
+    <div class="footer-bar">
+        <span>Universidad Señor de Sipán | Macroeconomía</span>
+        <span id="slide-counter">1 / 12</span>
+    </div>
+    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+    <a class="next" onclick="plusSlides(1)">&#10095;</a>
+
+    <script>
+        let slideIndex = 1;
+        const slides = document.getElementsByClassName("slide");
+        const slideCounter = document.getElementById("slide-counter");
+        
+        showSlides(slideIndex);
+
+        function plusSlides(n) {
+            showSlides(slideIndex += n);
+        }
+
+        function showSlides(n) {
+            if (n > slides.length) { slideIndex = 1; }
+            if (n < 1) { slideIndex = slides.length; }
+
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            
+            const currentSlide = slides[slideIndex - 1];
+            
+            // Usamos 'flex' para las diapositivas que se benefician de esa alineación
+            if (currentSlide.classList.contains('slide-cover') || currentSlide.classList.contains('slide-split')) {
+                 currentSlide.style.display = "flex";
+            } else {
+                 // Usamos 'block' para las diapositivas de una sola columna como Agenda, Implicaciones y Síntesis
+                 currentSlide.style.display = "block";
+            }
+
+            slideCounter.textContent = `${slideIndex} / ${slides.length}`;
+        }
+        
+        // Navegación con teclas de flecha
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                plusSlides(1);
+            } else if (event.key === 'ArrowLeft') {
+                plusSlides(-1);
+            }
+        });
+    </script>
+
+</body>
+</html>
+    </div> 
+    
+    <!-- El footer y los botones de navegación ahora irán fuera del contenedor principal de diapositivas para estar siempre visibles -->
+    <div class="footer-bar">
+        <span>Universidad Señor de Sipán | Macroeconomía</span>
+        <span id="slide-counter">1 / 12</span>
+    </div>
+    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+    <a class="next" onclick="plusSlides(1)">&#10095;</a>
+
+    <!-- El script irá al final, en la última parte -->
+
+</body>
+</html>
